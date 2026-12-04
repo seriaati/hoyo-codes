@@ -335,8 +335,8 @@ wheels = [
 
 [[package]]
 name = "genshin"
-version = "1.7.29"
-source = { git = "https://github.com/thesadru/genshin.py?branch=master#a2d677d8528b7b96553adbbf0279d8b0a3d55ce9" }
+version = "1.7.33"
+source = { git = "https://github.com/thesadru/genshin.py?branch=master#beff3b13eebb4ede8947bf3b2aa3f75d4cf85643" }
 dependencies = [
     { name = "aiohttp" },
     { name = "pydantic" },

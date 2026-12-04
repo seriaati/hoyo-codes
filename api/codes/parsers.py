@@ -88,8 +88,15 @@ def parse_gamerant(content: str) -> list[tuple[str, str]]:
 
     for tr in trs:
         tds = tr.find_all("td")
+        if len(tds) < 2:  # Header row uses <th> cells
+            continue
+
         code = tds[0].text.strip()
-        rewards = tds[1].text.strip()
+        lis = tds[1].find_all("li")
+        if lis:
+            rewards = ", ".join(li.text.strip() for li in lis if li.text.strip())
+        else:
+            rewards = tds[1].text.strip()
         codes.append((code, rewards))
 
     return codes

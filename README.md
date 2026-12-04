@@ -17,6 +17,7 @@ It is currently not planned to add regional code detection to the API, since I w
 - Honkai Impact 3rd: <https://hoyo-codes.seria.moe/codes?game=honkai3rd> **[DEPRECATED]**
 - Zenless Zone Zero: <https://hoyo-codes.seria.moe/codes?game=nap>
 - Tears of Themis: <https://hoyo-codes.seria.moe/codes?game=tot> **[DEPRECATED]**
+- Petit Planet: <https://hoyo-codes.seria.moe/codes?game=hyg>
 
 ## How it Works
 
@@ -130,7 +131,8 @@ Replace `DATABASE_URL` with your PostgreSQL connection string. Change `API_TOKEN
 {
   "genshin": "stoken=...; ltoken_v2=...; ltuid_v2=...",
   "hkrpg": "...",
-  "nap": "..."
+  "nap": "...",
+  "hyg": "..."
 }
 ```
 
@@ -150,13 +152,17 @@ print(cookies.to_str())
 
 If you have one Hoyoverse account linked to multiple game accounts, you just have to copy paste the same cookies for those games.
 
+> [!NOTE]
+> Codes are only saved for games that have cookies in `cookies.json`. If a game has cookies but no UID in `uids.json`, its codes are saved without verification and assumed to be valid.
+
 ### uids.json Format
 
 ```json
 {
   "genshin": 123456789,
   "hkrpg": 987654321,
-  "nap": 192837465
+  "nap": 192837465,
+  "hyg": 246813579
 }
 ```
 

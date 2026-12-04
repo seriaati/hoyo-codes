@@ -23,6 +23,7 @@ GPY_GAME_TO_DB_GAME: Final[dict[genshin.Game, enums.Game]] = {
     genshin.Game.STARRAIL: enums.Game.hkrpg,
     genshin.Game.ZZZ: enums.Game.nap,
     genshin.Game.TOT: enums.Game.tot,
+    genshin.Game.PETIT_PLANET: enums.Game.hyg,
 }
 DB_GAME_TO_GPY_GAME: Final[dict[enums.Game, genshin.Game]] = {
     v: k for k, v in GPY_GAME_TO_DB_GAME.items()
