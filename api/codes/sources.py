@@ -42,9 +42,8 @@ CODE_URLS: Final[Mapping[Game, dict[CodeSource, str]]] = {
         CodeSource.HOYOLAB: "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id=8",
     },
     Game.PETIT_PLANET: {
-        # TODO: Add CodeSource.GAMESRADAR once GamesRadar publishes a Petit Planet codes article
-        CodeSource.POCKETTACTICS: "https://www.pockettactics.com/petit-planet/codes",
         CodeSource.GAMERANT: "https://gamerant.com/petit-planet-redeem-codes-redemption-voucher/",
+        CodeSource.POCKETTACTICS: "https://www.pockettactics.com/petit-planet/codes",
         CodeSource.HOYOLAB: "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id=10",
     },
 }
