@@ -41,4 +41,8 @@ CODE_URLS: Final[Mapping[Game, dict[CodeSource, str]]] = {
         CodeSource.ZZZ_FANDOM: "https://zenless-zone-zero.fandom.com/api.php?action=query&prop=revisions&titles=Redemption_Code&rvprop=content&rvslots=main&format=json",
         CodeSource.HOYOLAB: "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id=8",
     },
+    Game.PETIT_PLANET: {
+        CodeSource.POCKETTACTICS: "https://www.pockettactics.com/petit-planet/codes",
+        CodeSource.HOYOLAB: "https://bbs-api-os.hoyolab.com/community/painter/wapi/circle/channel/guide/material?game_id=10",
+    },
 }

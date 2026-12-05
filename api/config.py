@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     gi_new_code_webhook: str | None = None
     hsr_new_code_webhook: str | None = None
     zzz_new_code_webhook: str | None = None
+    planet_new_code_webhook: str | None = None
 
 
 load_dotenv()

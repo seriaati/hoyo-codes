@@ -89,6 +89,9 @@ async def send_new_codes(codes: list[str], *, game: genshin.Game) -> bool:
     elif game is genshin.Game.ZZZ:
         webhook_url = settings.zzz_new_code_webhook
         redeem_url = "https://zenless.hoyoverse.com/redemption?code={code}"
+    elif game is genshin.Game.PETIT_PLANET:
+        webhook_url = settings.planet_new_code_webhook
+        redeem_url = "https://planet.hoyoverse.com/en-us/redeem?code={code}"
 
     if webhook_url is None or redeem_url is None:
         return False
