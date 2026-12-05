@@ -16,6 +16,7 @@ It is currently not planned to add regional code detection to the API, since I w
 - Honkai Star Rail: <https://hoyo-codes.seria.moe/codes?game=hkrpg>
 - Honkai Impact 3rd: <https://hoyo-codes.seria.moe/codes?game=honkai3rd> **[DEPRECATED]**
 - Zenless Zone Zero: <https://hoyo-codes.seria.moe/codes?game=nap>
+- Petit Planet: <https://hoyo-codes.seria.moe/codes?game=hyg>
 - Tears of Themis: <https://hoyo-codes.seria.moe/codes?game=tot> **[DEPRECATED]**
 
 ## How it Works
@@ -130,7 +131,8 @@ Replace `DATABASE_URL` with your PostgreSQL connection string. Change `API_TOKEN
 {
   "genshin": "stoken=...; ltoken_v2=...; ltuid_v2=...",
   "hkrpg": "...",
-  "nap": "..."
+  "nap": "...",
+  "hyg": "..."
 }
 ```
 
@@ -156,7 +158,8 @@ If you have one Hoyoverse account linked to multiple game accounts, you just hav
 {
   "genshin": 123456789,
   "hkrpg": 987654321,
-  "nap": 192837465
+  "nap": 192837465,
+  "hyg": 564738291
 }
 ```
 
