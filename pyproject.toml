@@ -26,6 +26,10 @@ version = "2.4.4"
 [tool.uv.sources]
 genshin = { git = "https://github.com/thesadru/genshin.py", branch = "master" }
 
+[tool.prisma]
+# nodeenv's default "latest" crashes on Node alpha releases (e.g. 27.0.0-alpha)
+nodeenv_extra_args = ["--node=lts"]
+
 [tool.pyright]
 enableTypeIgnoreComments = false
 reportIncompatibleMethodOverride = false
