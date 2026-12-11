@@ -100,7 +100,7 @@ async def send_new_codes(codes: list[str], *, game: genshin.Game) -> list[str]:
     if webhook_url is None or redeem_url is None:
         return []
 
-    lines = {code: f"* [{code}]({redeem_url.format(code=code)})" for code in codes}
+    lines = {code: f"* [{code}](<{redeem_url.format(code=code)}>)" for code in codes}
 
     batches: list[list[str]] = []
     batch_length = DISCORD_MESSAGE_LIMIT  # Forces a new batch for the first code
