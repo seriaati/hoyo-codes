@@ -49,5 +49,7 @@ EXPOSE $PORT
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${PORT}/health || exit 1
 
-# Startup script: generate prisma client, push schema, then run app
-CMD ["sh", "-c", "prisma generate && prisma db push --skip-generate && python run.py"]
+# Startup script: generate prisma client, apply migrations, then run app.
+# Databases created by the old `prisma db push` have no migration history, so `migrate deploy`
+# refuses them (P3005); mark the baseline 0_init as applied and retry. Fresh databases never hit this.
+CMD ["sh", "-c", "prisma generate && (prisma migrate deploy || (prisma migrate resolve --applied 0_init && prisma migrate deploy)) && python run.py"]
