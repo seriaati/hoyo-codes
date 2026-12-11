@@ -15,6 +15,7 @@ from prisma.models import RedeemCode
 
 from .codes.status_verifier import verify_code_status
 from .codes.task import check_codes as run_check_codes
+from .codes.task import send_unsent_codes as run_send_unsent_codes
 from .codes.task import update_codes as run_update_codes
 from .config import settings
 from .logging import setup_logging
@@ -39,6 +40,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     scheduler.add_job(
         run_check_codes, "cron", hour=1, minute=30, timezone="Asia/Taipei", id="check_codes"
     )
+    scheduler.add_job(run_send_unsent_codes, "interval", minutes=10, id="send_unsent_codes")
     scheduler.start()
 
     try:
@@ -88,7 +90,7 @@ def get_favicon() -> Response:
 async def get_codes(game: Game) -> Response:
     codes = await RedeemCode.prisma().find_many(where={"game": game, "status": CodeStatus.OK})
     return JSONResponse(
-        content={"codes": [code.model_dump() for code in codes], "game": game.value}
+        content={"codes": [code.model_dump(exclude={"sent"}) for code in codes], "game": game.value}
     )
 
 

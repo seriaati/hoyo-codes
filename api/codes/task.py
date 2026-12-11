@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import defaultdict
 from typing import Final
 
 import aiohttp
@@ -39,13 +40,12 @@ async def fetch_content(session: aiohttp.ClientSession, url: str) -> str:
         return await resp.text()
 
 
-async def save_codes(codes: list[tuple[str, str]], game: genshin.Game) -> list[str]:
-    new_codes: list[str] = []
+async def save_codes(codes: list[tuple[str, str]], game: genshin.Game) -> None:
     enum_game = GPY_GAME_TO_DB_GAME[game]
     cookies = await get_cookies(enum_game)
     if cookies is None:
         logger.warning(f"No cookies found for {enum_game!r}, skipping code verification")
-        return []
+        return
 
     for code_tuple in codes:
         code, rewards = code_tuple
@@ -63,14 +63,10 @@ async def save_codes(codes: list[tuple[str, str]], game: genshin.Game) -> list[s
         await RedeemCode.prisma().create(
             data={"code": code, "game": enum_game, "status": status, "rewards": rewards}
         )
-        if status is enums.CodeStatus.OK:
-            new_codes.append(code)
         logger.info(f"Saved code {code_tuple} for {game} with status {status}")
 
         if redeemed:
             await asyncio.sleep(10)
-
-    return new_codes
 
 
 async def fetch_codes_task(  # ruff: ignore[too-many-branches]
@@ -159,8 +155,7 @@ async def update_codes() -> None:
     logger.info("Fetching codes")
     game_codes = await fetch_codes()
     for game, codes in game_codes.items():
-        new_codes = await save_codes(codes, game)
-        await send_new_codes(new_codes, game=game)
+        await save_codes(codes, game)
 
     if db is not None:
         await db.disconnect()
@@ -203,3 +198,24 @@ async def check_codes() -> None:
         if db is not None:
             await db.disconnect()
         logger.info("Done")
+
+
+async def send_unsent_codes() -> None:
+    codes = await RedeemCode.prisma().find_many(
+        where={"sent": False, "status": enums.CodeStatus.OK}, order={"id": "asc"}
+    )
+
+    codes_by_game: defaultdict[enums.Game, list[RedeemCode]] = defaultdict(list)
+    for code in codes:
+        codes_by_game[code.game].append(code)
+
+    for game, game_codes in codes_by_game.items():
+        sent_codes = await send_new_codes(
+            [c.code for c in game_codes], game=DB_GAME_TO_GPY_GAME[game]
+        )
+        if not sent_codes:
+            continue
+
+        sent_ids = [c.id for c in game_codes if c.code in sent_codes]
+        await RedeemCode.prisma().update_many(where={"id": {"in": sent_ids}}, data={"sent": True})
+        logger.info(f"Sent {len(sent_ids)} new codes for {game!r} to webhook")

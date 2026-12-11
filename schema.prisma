@@ -15,6 +15,7 @@ model RedeemCode {
     status CodeStatus
     game   Game
     rewards String @default("")
+    sent   Boolean @default(false)
 
     @@unique([code, game])
 }

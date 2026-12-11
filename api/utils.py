@@ -2,17 +2,20 @@ from __future__ import annotations
 
 import io
 import tomllib
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import aiofiles
 import aiohttp
 import genshin
 import orjson
+from loguru import logger
 
 from api.config import settings
 
 if TYPE_CHECKING:
     from prisma.enums import Game
+
+DISCORD_MESSAGE_LIMIT: Final = 2000
 
 
 async def get_cookies(game: Game) -> str | None:
@@ -73,9 +76,10 @@ async def send_alert(message: str) -> bool:
     return await send_discord_webhook(message, url=settings.alert_webhook)
 
 
-async def send_new_codes(codes: list[str], *, game: genshin.Game) -> bool:
+async def send_new_codes(codes: list[str], *, game: genshin.Game) -> list[str]:
+    """Returns the codes that reached Discord, which may be only some of them."""
     if not codes:
-        return False
+        return []
 
     webhook_url = None
     redeem_url = None
@@ -94,7 +98,26 @@ async def send_new_codes(codes: list[str], *, game: genshin.Game) -> bool:
         redeem_url = "https://planet.hoyoverse.com/en-us/redeem?code={code}"
 
     if webhook_url is None or redeem_url is None:
-        return False
+        return []
 
-    message = "\n".join(f"* [{code}]({redeem_url.format(code=code)})" for code in codes)
-    return await send_discord_webhook(message, url=webhook_url)
+    lines = {code: f"* [{code}]({redeem_url.format(code=code)})" for code in codes}
+
+    batches: list[list[str]] = []
+    batch_length = DISCORD_MESSAGE_LIMIT  # Forces a new batch for the first code
+    for code, line in lines.items():
+        line_length = len(line) + 1  # Joining newline
+        if batch_length + line_length > DISCORD_MESSAGE_LIMIT:
+            batches.append([])
+            batch_length = 0
+        batches[-1].append(code)
+        batch_length += line_length
+
+    sent_codes: list[str] = []
+    for batch in batches:
+        message = "\n".join(lines[code] for code in batch)
+        if not await send_discord_webhook(message, url=webhook_url):
+            logger.warning(f"Discord rejected the new codes webhook for {game!r}")
+            break
+        sent_codes.extend(batch)
+
+    return sent_codes
